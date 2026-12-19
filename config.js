@@ -1,1 +1,1 @@
-const AWS_KEY = process.env.AWS_KEY;
+const AWS_KEY = "AKIAIOSFODNN7EXAMPLE";
