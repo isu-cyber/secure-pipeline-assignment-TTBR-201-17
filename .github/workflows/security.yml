@@ -66,7 +66,6 @@ jobs:
           soft_fail: false
 
 
-
   terraform-validation:
     name: Terraform Format and Validation
     runs-on: ubuntu-latest
@@ -76,6 +75,18 @@ jobs:
 
       - name: Setup Terraform
         uses: hashicorp/setup-terraform@v3
+
+      - name: Format Terraform files
+        run: terraform fmt -recursive terraform/
+
+      - name: Initialize Terraform
+        run: terraform -chdir=terraform init -backend=false
+
+      - name: Validate Terraform
+        run: terraform -chdir=terraform validate
+
+
+
 
   - name: Format Terraform files
   run: terraform fmt -recursive terraform/
