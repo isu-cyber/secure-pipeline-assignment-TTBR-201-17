@@ -2,11 +2,19 @@ data "aws_caller_identity" "current" {}
 resource "aws_s3_bucket" "secure_bucket" {
   bucket = "my-secure-assignment-bucket"
 }
+resource "aws_s3_bucket_public_access_block" "secure_bucket" {
+  bucket = aws_s3_bucket.secure_bucket.id
+
+  block_public_acls       = true
+  ignore_public_acls      = true
+  block_public_policy     = true
+  restrict_public_buckets = true
+}
+
 
 resource "aws_kms_key" "bucket_key" {
   description             = "KMS key for secure S3 bucket"
-  deletion_window_in_days = 10
-  enable_key_rotation     = true
+ 
 
   policy = jsonencode({
     Version = "2012-10-17"
@@ -68,6 +76,48 @@ abort_incomplete_multipart_upload {
 resource "aws_s3_bucket" "logs_bucket" {
   bucket = "my-secure-assignment-logs-bucket"
 }
+resource "aws_s3_bucket_versioning" "logs_bucket" {
+  bucket = aws_s3_bucket.logs_bucket.id
+  versioning_configuration {
+    status = "Enabled"
+  }
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "logs_bucket" {
+  bucket = aws_s3_bucket.logs_bucket.id
+  rule {
+    apply_server_side_encryption_by_default {
+      kms_master_key_id = aws_kms_key.bucket_key.arn
+      sse_algorithm     = "aws:kms"
+    }
+  }
+}
+
+resource "aws_s3_bucket_lifecycle_configuration" "logs_bucket" {
+  bucket = aws_s3_bucket.logs_bucket.id
+  rule {
+    id     = "expire-old-logs"
+    status = "Enabled"
+    filter {}
+    expiration {
+      days = 365
+    }
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}
+
+
+resource "aws_s3_bucket_public_access_block" "logs_bucket" {
+  bucket = aws_s3_bucket.logs_bucket.id
+
+  block_public_acls       = true
+  ignore_public_acls      = true
+  block_public_policy     = true
+  restrict_public_buckets = true
+}
+
 
 resource "aws_s3_bucket_logging" "secure_bucket" {
   bucket        = aws_s3_bucket.secure_bucket.id
