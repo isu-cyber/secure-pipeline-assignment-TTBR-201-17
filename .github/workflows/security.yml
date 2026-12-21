@@ -85,7 +85,6 @@ jobs:
       - name: Validate Terraform
         run: terraform -chdir=terraform validate
 
-
   strict-security-gate:
     name: Strict CRITICAL Security Gate
     runs-on: ubuntu-latest
@@ -159,6 +158,7 @@ jobs:
         uses: zaproxy/action-baseline@v0.12.0
         with:
           target: 'https://example.com'
+          allow_issue_writing: false
 
       - name: Upload ZAP reports
         if: always()
@@ -170,4 +170,3 @@ jobs:
             report_json.json
             report_md.md
           if-no-files-found: warn
-
