@@ -1,0 +1,5 @@
+
+vulnerabilities:
+  - id: CVE-2021-23337
+    expired_at: 2027-01-20
+    statement: "Temporary exception for assignment testing. Review and remediate before expiry."
