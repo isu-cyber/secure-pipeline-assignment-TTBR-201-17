@@ -88,11 +88,12 @@ jobs:
 
 
 
-  - name: Format Terraform files
+
   run: terraform fmt -recursive terraform/
 
       - name: Initialize Terraform
         run: terraform -chdir=terraform init -backend=false
 
       - name: Validate Terraform
-        run: terraform -chdir=terraform validate
+run: terraform -chdir=terraform validate
+        
