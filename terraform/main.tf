@@ -1,15 +1,25 @@
-
+data "aws_caller_identity" "current" {}
 resource "aws_s3_bucket" "secure_bucket" {
   bucket = "my-secure-assignment-bucket"
 }
 
-resource "aws_s3_bucket_public_access_block" "secure_bucket" {
-  bucket = aws_s3_bucket.secure_bucket.id
+resource "aws_kms_key" "bucket_key" {
+  description             = "KMS key for secure S3 bucket"
+  deletion_window_in_days = 10
+  enable_key_rotation     = true
 
-  block_public_acls       = true
-  ignore_public_acls      = true
-  block_public_policy     = true
-  restrict_public_buckets = true
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid    = "EnableAccountAdministration"
+      Effect = "Allow"
+      Principal = {
+        AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+      }
+      Action   = "kms:*"
+      Resource = "*"
+    }]
+  })
 }
 
 resource "aws_kms_key" "bucket_key" {
@@ -45,6 +55,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "secure_bucket" {
     status = "Enabled"
 
     filter {}
+abort_incomplete_multipart_upload {
+  days_after_initiation = 7
+}
 
     expiration {
       days = 365
@@ -63,7 +76,8 @@ resource "aws_s3_bucket_logging" "secure_bucket" {
 }
 
 resource "aws_sns_topic" "bucket_events" {
-  name = "secure-bucket-events"
+  name              = "secure-bucket-events"
+  kms_master_key_id = "alias/aws/sns"
 }
 
 resource "aws_s3_bucket_notification" "secure_bucket" {
@@ -137,6 +151,19 @@ resource "aws_kms_key" "replica_key" {
   description             = "KMS key for replica bucket"
   deletion_window_in_days = 10
   enable_key_rotation     = true
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid    = "EnableAccountAdministration"
+      Effect = "Allow"
+      Principal = {
+        AWS = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:root"
+      }
+      Action   = "kms:*"
+      Resource = "*"
+    }]
+  })
 }
 
 resource "aws_s3_bucket_server_side_encryption_configuration" "replica_bucket" {
@@ -161,6 +188,9 @@ resource "aws_s3_bucket_lifecycle_configuration" "replica_bucket" {
 
     filter {}
 
+abort_incomplete_multipart_upload {
+  days_after_initiation = 7
+}
     expiration {
       days = 365
     }
