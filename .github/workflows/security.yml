@@ -159,6 +159,7 @@ jobs:
         with:
           target: 'https://example.com'
           allow_issue_writing: false
+          artifact_name: 'zap-baseline-report'
 
       - name: Upload ZAP reports
         if: always()
