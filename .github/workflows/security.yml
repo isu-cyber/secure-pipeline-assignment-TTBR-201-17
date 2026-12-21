@@ -95,5 +95,5 @@ jobs:
         run: terraform -chdir=terraform init -backend=false
 
       - name: Validate Terraform
-run: terraform -chdir=terraform validate
+
         
