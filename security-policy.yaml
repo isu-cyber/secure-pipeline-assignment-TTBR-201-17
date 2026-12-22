@@ -1,4 +1,18 @@
 
+# security-policy.yaml
+
+policy:
+  hard_gate:
+    severity:
+      - CRITICAL
+    action: fail
+
+  soft_gate:
+    severity:
+      - MEDIUM
+      - LOW
+    action: report
+
 vulnerabilities:
   - id: CVE-2021-23337
     expired_at: 2027-01-20
