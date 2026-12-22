@@ -100,7 +100,6 @@ jobs:
           severity: CRITICAL
           exit-code: '1'
           ignore-unfixed: true
-          
 
   soft-security-gate:
     name: Soft MEDIUM and LOW Security Report
@@ -119,12 +118,14 @@ jobs:
           ignore-unfixed: true
           format: json
           output: trivy-soft-report.json
-                - name: Upload security report
+
+      - name: Upload security report
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: soft-security-report
           path: trivy-soft-report.json
+          if-no-files-found: warn
 
   build:
     name: Build Application
